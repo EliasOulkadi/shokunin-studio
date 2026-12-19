@@ -1,0 +1,36 @@
+--- a/index.html
++++ b/index.html
+@@ -257,24 +257,24 @@
+ </section>
+ <section class="split" id="studio" aria-labelledby="studio-title">
+   <div>
+-    <p class="fine" style="margin:0 0 14px">Coming soon</p>
++    <p class="fine" style="margin:0 0 14px">Security · Local preview</p>
+     <h2 id="studio-title">Shokunin Studio</h2>
+-    <p>A desktop workspace for AI-powered software engineering. One place to work with your agents, manage project knowledge and extend their capabilities.</p>
+-    <p class="fine">Our vision for the next chapter of Shokunin.</p>
++    <p>Turn security reports into a review your team can follow. Group findings by asset, inspect the evidence and track each fix across reports.</p>
++    <p class="fine">Try the sample below. It runs in this tab with fictional data.</p>
+   </div>
+   <div class="reference">
+-    <details open><summary>Agents and models</summary><p>Work with different AI models, organize agents and manage projects from a single workspace.</p></details>
+-    <details><summary>Memory and skills</summary><p>Explore project knowledge, trace technical decisions, verify memories against code and manage agent skills.</p></details>
+-    <details><summary>Security and automation</summary><p>Explore AI-assisted code audits, vulnerability analysis, authorized penetration testing and engineering workflows.</p></details>
+-    <p class="fine">Planned capabilities. Studio is not yet available.</p>
++    <details open><summary>From report to task</summary><p>Import SARIF, Trivy or Studio JSON in the local app. Open a task and choose Explore Graph to follow each asset to its findings and sources. Switch to terrain or bubbles for an overview. Compare a new report with the last one before closing a finding.</p></details>
++    <details><summary>Conversations</summary><p>Ask the Main Agent for a summary, review priorities with the Planner or open a task thread. Local commands work offline. For open questions, connect a model through the optional Python service.</p></details>
++    <details><summary>Alerts and chat</summary><p>Choose the minimum severity for Slack, Discord or Telegram alerts. Link a Telegram chat to ask about the current review while Studio is open.</p></details>
++    <p class="fine">Local edition · Open <code>studio/Shokunin-Studio.html</code> from the Studio package. No Docker or PostgreSQL required.</p>
+   </div>
+ </section>
+ <figure id="studio-preview">
+   <div class="studio-window">
+-    <iframe src="./studio-security.html" title="Shokunin Studio Security interactive concept with simulated data" loading="lazy" allowfullscreen></iframe>
++    <iframe src="./studio-security.html" title="Shokunin Studio Security review with synthetic data" loading="lazy" allowfullscreen></iframe>
+   </div>
+   <figcaption class="fine">
+-    <span>Security · Concept preview with simulated data</span>
++    <span>Security · Interactive example</span>
+     <span class="cooking">
+       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+         <path class="steam" d="M7.5 9c2-2-2-3 0-5"/><path class="steam" d="M12 9c2.6-2.5-2.6-4 0-7"/><path class="steam" d="M16.5 9c2-2-2-3 0-5"/>

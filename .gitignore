@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+.venv/
+node_modules/
+data/
+*.db
+*.db-*
+*.sqlite*
+.DS_Store
+out/

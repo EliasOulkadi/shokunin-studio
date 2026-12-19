@@ -1,0 +1,8 @@
+{
+  "observations": [
+    {"name":"Archive retention","asset":"exports","rule":"retention","level":"High","expected":"7 days","observed":"30 days","fix":"Apply the project retention policy to future exports."},
+    {"name":"Invoice access decision","asset":"billing","rule":"ownership","level":"Critical","expected":"Denied","observed":"Allowed","impact":"A synthetic cross-account permission check failed.","fix":"Enforce the ownership requirement before access."},
+    {"name":"Report visibility","asset":"exports","rule":"visibility","level":"Medium","expected":"Private","observed":"Shared","fix":"Change the default sharing setting to private."},
+    {"name":"Session cleanup","asset":"identity","rule":"logout","level":"Medium","expected":"Expired","observed":"Expired"}
+  ]
+}
