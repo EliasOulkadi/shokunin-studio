@@ -515,3 +515,34 @@ test('encrypted portable snapshot authenticates the password and ciphertext',asy
   const broken=Buffer.from(env.blob,'base64');broken[40]^=255;env.blob=broken.toString('base64');
   await assert.rejects(run("openSealed(blob,'a test password')"));
 });
+
+test('Supabase snapshots send ciphertext only and restore into a separate project',async()=>{
+  const {run,env,element}=await app();
+  Object.assign(env,{btoa,atob,TextEncoder,TextDecoder});
+  run(`config.token='local';
+    action('page:Memory');action('cloudSetup');`);
+  assert.match(element('#dialog').innerHTML,/enable row level security/);
+  run(`action('close');saveTask({name:'Private plan',goal:'No uploads in clear'});
+    api=async(endpoint,body)=>{
+      if(endpoint!=='cloud')throw Error('wrong endpoint');
+      if(body.action==='login')return {ref:'project',session:'sensitive-handle',expires:3600};
+      if(body.action==='save'){globalThis.snapshot=body;return {id:'version-id'};}
+      if(body.action==='read')return {data:snapshot.data};
+      if(body.action==='list')return {versions:[],more:false};
+      return {};
+    };`);
+  await run("cloudConnect({email:'unit@example.invalid',action:'login'})");
+  await run("vaultTransfer(null,'separate password',cloud)");
+  assert.equal(env.snapshot.session,'sensitive-handle');
+  assert.doesNotMatch(JSON.stringify(env.snapshot),/Private plan|No uploads|separate password/);
+  assert.doesNotMatch(run('projectBackup(c)'),/sensitive-handle|unit@example.invalid/);
+  const old=run('c.key');
+  await run("vaultTransfer('version-id','wrong passphrase',cloud)");
+  assert.equal(run('c.key'),old);
+  await run("vaultTransfer('version-id','separate password',cloud)");
+  assert.notEqual(run('c.key'),old);
+  assert.equal(run('c.tasks[0].name'),'Private plan');
+  assert.equal(run('Object.keys(c.models).length'),0);
+  await run("cloudLogout()");
+  assert.equal(run('cloud'),null);
+});

@@ -101,6 +101,7 @@ function taskIndex() {
     <button class="primary" type="submit">Create task ${icon('next')}</button></form></div>
     <div class="firstAside"><h2>Workspace</h2>
     ${row('page:Models','key',config.models[c.models.workers]?'Worker model':'Connect a model',config.models[c.models.workers]||(config.token?'Enter an API key or choose Ollama':'Launch the Python app to use models'))}
+    ${row('page:Memory','db','Supabase and backups','Connect, save or restore encrypted projects')}
     ${row('import','file','Import existing reports','SARIF, Trivy JSON or Studio JSON')}
     ${row('restore','archive','Restore a project','Open a previous Studio backup')}
     ${row('example','mountain','Explore Aster Store','Separate example with synthetic evidence')}

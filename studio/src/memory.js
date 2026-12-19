@@ -70,7 +70,7 @@ function memoryView(t){
       btn('recallSettings',icon('sliders')+'Context settings','subtle'))+
     (entries||empty('No saved decisions. Add one here or save a reply from Sessions.'))+
     (t?btn('page:Memory','Project memory and backups '+icon('next'),'quiet'):
-      '<h2 class="gapHead">Storage</h2><p>Working data lives in this browser without encryption. Encrypted versions are separate snapshots in the desktop app. Deleting the project here leaves those snapshots intact.</p>'+
+      cloudPanel()+'<h2 class="gapHead">Local storage</h2><p>Working data lives in this browser without encryption. Encrypted versions are separate snapshots in the desktop app. Deleting the project here leaves those snapshots intact.</p>'+
       '<div class="actions2">'+btn('vaultSave',icon('lock')+'Save encrypted version','secondary',config.token?'':'disabled')+
       btn('vaultList','Restore from disk','secondary',config.token?'':'disabled')+btn('page:Reports','Portable backups','quiet')+'</div>'+
       '<p><code>'+c.tasks.length+' tasks · '+Object.keys(c.chats).length+' conversations · '+c.history.length+' imports · '+(new Blob([projectBackup(c)]).size/1024).toFixed(1)+' KiB exported</code></p>'+
@@ -99,24 +99,29 @@ async function openSealed(data,password){
   const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(20,32),additionalData:bytes.slice(0,32)},key,bytes.slice(32));
   return new TextDecoder().decode(clear);
 }
-function vaultPrompt(id){
+function vaultPrompt(id,remote=false){
+  const link=remote?cloud:null;
+  if(remote&&!link)return notice('Connect Supabase first.');
   if(locked())return notice('Finish current work and disconnect Telegram first.');
   const pass=(name,title)=>field(name,title,'','required minlength="12" maxlength="256" type="password" autocomplete="off"');
-  modal(id?'Restore version #'+id:'Save encrypted version',
-    '<p>'+(id?'Restores a separate copy. Connections stay off.':'This saves all project data including notes and chats to the local SQLite database. Keep your passphrase safe. It cannot be recovered.')+'</p>'+
+  const destination=link?'Supabase · '+esc(link.ref)+' · '+esc(link.email):'the local SQLite database';
+  modal(id?'Restore version #'+String(id).slice(0,8):'Save encrypted version',
+    '<p>'+(id?'Restores a separate copy from '+destination+'. Model assignments stay off.':
+    'Save all project data including notes and chats to '+destination+'? Use a separate passphrase. It cannot be recovered.')+'</p>'+
     pass('pass','Passphrase · at least 12 characters')+(id?'':pass('repeat','Repeat passphrase')),
     (v,form)=>{
       const password=form.elements.pass.value;
       if(password.length<12||(!id&&password!==form.elements.repeat.value))throw Error('Check the passphrase and confirmation.');
       form.reset();
-      void vaultTransfer(id,password);
+      void vaultTransfer(id,password,link);
     },id?'Restore as copy':'Encrypt and save');
 }
-async function vaultTransfer(id,password){
+async function vaultTransfer(id,password,link=null){
+  const transfer=body=>link?api('cloud',{...body,session:link.session}):api('vault',body);
   busy.add('vault');
   try{
     if(id){
-      const response=await api('vault',{action:'read',id});
+      const response=await transfer({action:'read',id});
       const copy=decodeBackup(await openSealed(response.data,password));
       busy.delete('vault');
       if(locked())return notice('Finish active work before restoring.');
@@ -124,10 +129,11 @@ async function vaultTransfer(id,password){
     }else{
       const tag=c.key.replaceAll('-','').slice(0,12);
       const data=await sealBackup(projectBackup(c),password);
-      const result=await api('vault',{action:'save',tag,data});
-      notice('Saved encrypted version #'+result.id+' · '+tag);
+      if(link&&data.length>5592408)throw Error('Supabase version limit is 4 MiB. Use a disk version.');
+      const result=await transfer({action:'save',tag,data});
+      notice('Saved '+(link?'to Supabase':'on disk')+' · #'+String(result.id).slice(0,8)+' · '+tag);
     }
-  }catch(e){notice(id?'Unable to restore. Check the passphrase and version.':e.message);}
+  }catch(e){notice(id&&e.name!=='Error'?'Unable to restore. Check the passphrase and version.':e.message);}
   finally{busy.delete('vault');render();}
 }
 async function vaultList(before){

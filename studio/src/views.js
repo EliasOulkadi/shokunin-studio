@@ -253,7 +253,7 @@ function agents() {
 }
 function settings() {
   return head('Settings','This review is stored in this browser profile.')+
-    '<p>Graph and task ordering adapted from BaaRai/ARTEX · GNU AGPL v3. <a class="textLink" download="Shokunin-Studio-source.zip" href="data:application/zip;base64,STUDIO_SOURCE_HERE">Download source and licenses</a></p>'+
+    '<p>Shokunin Studio · GNU AGPL v3. <a class="textLink" download="Shokunin-Studio-source.zip" href="data:application/zip;base64,STUDIO_SOURCE_HERE">Download source, credits and licenses</a></p>'+
     row('brief','edit',c.name,c.goal || 'Edit goal and scope')+row('switch','cube','Reviews',projects.length+' on this device')+
     row('theme','sun','Appearance',document.documentElement.dataset.theme==='dark'?'Dark':'Light')+
     row('page:Notifications','bell','Notifications',c.alerts.join(', ')||'Off')+

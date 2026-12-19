@@ -1,42 +1,35 @@
-# Shokunin Studio 0.4.0
+# Shokunin Studio 0.5.0
 
 Aplicación local de revisión defensiva para un operador. Organiza objetivos, informes, decisiones y conversaciones por tarea. La interfaz está en inglés. Los agentes de revisión utilizan el modelo que elijas para trabajar con documentación y preparar correcciones. No interactúan con objetivos de red ni ejecutan herramientas de pentesting.
 
 ## Instalar y abrir en un comando
 
-Necesitas Python 3.11 o posterior con SQLite. En la distribución privada se necesita además [GitHub CLI](https://cli.github.com/) con una cuenta autorizada en el repositorio. Revisa [get.py](get.py) antes de ejecutar el instalador remoto. El instalador comprueba el SHA-256 indicado en ese script.
+Necesitas Python 3.11 o posterior con SQLite. El comando descarga la edición gratuita sin necesidad de una cuenta de GitHub. Revisa [get.py](get.py) antes de ejecutar el instalador remoto. El instalador comprueba el SHA-256 indicado en ese script.
 
-**Linux y macOS · repositorio privado**
-
-```sh
-gh api --hostname github.com -H 'Accept: application/vnd.github.raw+json' 'repos/EliasOulkadi/shokunin-studio/contents/get.py?ref=main' | python3 -I - --private
-```
-
-**Windows PowerShell · repositorio privado**
-
-```powershell
-gh api --hostname github.com -H 'Accept: application/vnd.github.raw+json' 'repos/EliasOulkadi/shokunin-studio/contents/get.py?ref=main' | py -3 -I - --private
-```
-
-**Instalación local sin GitHub CLI**. Desde la carpeta descomprimida, ejecuta `python3 install.py` en Linux y macOS o `py -3 install.py` en Windows. También puedes ejecutar directamente [Shokunin-Studio-0.4.0.pyz](dist/Shokunin-Studio-0.4.0.pyz) con Python. El paquete contiene la aplicación y las licencias. No requiere instalar paquetes de pip ni Docker.
-
-Al arrancar se abre [Studio](http://127.0.0.1:8765/). Mantén abierta la terminal. Usa Ctrl+C para cerrar el servicio. Para volver a abrirlo usa `shokunin-studio` o `~/.local/bin/shokunin-studio` en macOS y Linux. En Windows busca **Shokunin Studio** en Inicio. Para actualizar, cierra el servicio y repite la instalación. Usa el mismo puerto y perfil de navegador para conservar el acceso a los proyectos.
-
-Puedes añadir `--install-only`, `--no-browser`, `--port 8877` o `--offline`. El HTML sin servicio funciona con datos locales. Los modelos y las versiones de disco requieren el servicio. Si abres por primera vez una versión distinta, exporta antes una copia del proyecto anterior.
-
-<details>
-<summary>Vía de distribución para una futura publicación pública</summary>
-
-Estos comandos solo funcionan con un repositorio público.
+**Linux y macOS**
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/EliasOulkadi/shokunin-studio/main/get.py | python3 -I -
 ```
 
+**Windows PowerShell**
+
 ```powershell
 curl.exe -fsSL https://raw.githubusercontent.com/EliasOulkadi/shokunin-studio/main/get.py | py -3 -I -
 ```
-</details>
+
+**Instalación local sin GitHub CLI**. Desde la carpeta descomprimida, ejecuta `python3 install.py` en Linux y macOS o `py -3 install.py` en Windows. También puedes ejecutar directamente [Shokunin-Studio-0.5.0.pyz](dist/Shokunin-Studio-0.5.0.pyz) con Python. El paquete contiene la aplicación y las licencias. No requiere instalar paquetes de pip ni Docker.
+
+Al arrancar se abre [Studio](http://127.0.0.1:8765/). Mantén abierta la terminal. Usa Ctrl+C para cerrar el servicio. Para volver a abrirlo usa `shokunin-studio` o `~/.local/bin/shokunin-studio` en macOS y Linux. En Windows busca **Shokunin Studio** en Inicio. Para actualizar, cierra el servicio y repite la instalación. Usa el mismo puerto y perfil de navegador para conservar el acceso a los proyectos.
+
+Puedes añadir `--install-only`, `--no-browser`, `--port 8877` o `--offline`. El HTML sin servicio funciona con datos locales. Los modelos y las versiones de disco requieren el servicio. Si abres por primera vez una versión distinta, exporta antes una copia del proyecto anterior.
+
+## Supabase opcional
+
+1. En un proyecto de prueba ejecuta una vez [la migración SQL](supabase/migrations/202612190001_studio_snapshots.sql) desde SQL Editor. Crea un usuario confirmado en Authentication → Users. El acceso a la tabla está limitado al propietario de cada copia.
+2. En **Memory → Connect Supabase** introduce la URL del proyecto alojado, la clave pública `sb_publishable_…` y el correo y contraseña de ese usuario de la aplicación. Nunca uses la clave de administración ni la contraseña del panel. La conexión comprueba el acceso de lectura. Caduca en una hora como máximo.
+3. En **Save to Supabase** elige una frase de cifrado independiente y guárdala en un lugar seguro. En **Restore from Supabase** selecciona la versión y comprueba la copia restaurada. Usa **Disconnect** al terminar.
+4. Se suben copias manuales cifradas de hasta 4 MiB. El identificador de usuario, la etiqueta, el tamaño y la fecha son visibles en la base. No se sincronizan automáticamente las modificaciones. Borrar un proyecto local no elimina sus copias remotas. La eliminación de la cuenta en Supabase borra sus versiones. El almacenamiento y las llamadas a proveedores dependen de sus respectivos planes.
 
 ## Primera sesión
 
@@ -60,4 +53,4 @@ curl.exe -fsSL https://raw.githubusercontent.com/EliasOulkadi/shokunin-studio/ma
 
 Esta versión está pensada para un equipo de confianza con un único usuario local. No expongas el puerto fuera del equipo. No incluye cuentas de usuario, SSO, permisos por rol ni auditoría inmutable. El servicio local y sus perfiles se comparten entre pestañas. No se ha certificado para un despliegue corporativo.
 
-Consulta la [guía](studio/README.md), la [comparación con ARTEX](studio/DESIGN.md), [NOTICE.md](NOTICE.md) y la [licencia AGPL v3](LICENSE). En Settings puedes descargar el código correspondiente. Para reconstruirlo ejecuta `python3 studio/build.py` y `python3 install.py --build`. Para una nueva versión cambia VERSION en studio/launcher.py antes de compilar y ejecuta `python3 install.py --release`. El paquete y el resumen SHA-256 de get.py se actualizan juntos.
+Consulta la [guía](studio/README.md), las [decisiones de diseño](studio/DESIGN.md), [NOTICE.md](NOTICE.md) y la [licencia AGPL v3](LICENSE). En Settings puedes descargar el código correspondiente. Para reconstruirlo ejecuta `python3 studio/build.py` y `python3 install.py --build`. Para una nueva versión cambia VERSION en studio/launcher.py antes de compilar y ejecuta `python3 install.py --release`. El paquete y el resumen SHA-256 de get.py se actualizan juntos.

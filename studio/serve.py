@@ -11,6 +11,7 @@ from pathlib import Path
 
 from bridge import Bridge, Failure
 from vault import archive
+from cloud import Cloud
 
 ROOT = Path(__file__).resolve().parent
 ROUTES = {"profile": "profile", "chat": "ask", "alerts": "notify", "telegram": "poll", "reply": "reply"}
@@ -63,7 +64,7 @@ class Studio(BaseHTTPRequestHandler):
                 and self.headers.get("X-Studio") == self.server.token):
             return self.send_body(403, {"error": "Reload Studio to reconnect."})
         endpoint = self.path.removeprefix("/api/v1/")
-        if not self.path.startswith("/api/v1/") or (endpoint not in ROUTES and endpoint != "vault"):
+        if not self.path.startswith("/api/v1/") or (endpoint not in ROUTES and endpoint not in ("vault", "cloud")):
             return self.send_body(404, {"error": "Unknown resource."})
         if self.headers.get_content_type() != "application/json" or "Transfer-Encoding" in self.headers:
             return self.send_body(415, {"error": "JSON required."})
@@ -71,12 +72,18 @@ class Studio(BaseHTTPRequestHandler):
             return self.send_body(429, {"error": "Server busy. Try again shortly."})
         try:
             size = int(self.headers.get("Content-Length", 0))
-            if size < 1 or size > (33 * 1024 * 1024 if endpoint == "vault" else LIMIT):
+            limit = {"vault": 33 * 1024 * 1024, "cloud": 6 * 1024 * 1024}.get(endpoint, LIMIT)
+            if size < 1 or size > limit:
                 return self.send_body(413, {"error": "Invalid request size."})
             body = json.loads(self.rfile.read(size))
             if not isinstance(body, dict):
                 raise ValueError()
-            result = archive(body) if endpoint == "vault" else getattr(self.server.bridge, ROUTES[endpoint])(body)
+            if endpoint == "vault":
+                result = archive(body)
+            elif endpoint == "cloud":
+                result = self.server.cloud.handle(body)
+            else:
+                result = getattr(self.server.bridge, ROUTES[endpoint])(body)
             self.send_body(200, result)
         except (ValueError, RecursionError, TypeError, KeyError):
             self.send_body(400, {"error": "Check the request and integration settings."})
@@ -92,6 +99,7 @@ def configure(server, bridge, app=None):
     server.host = "127.0.0.1:" + str(server.server_port)
     server.token = secrets.token_urlsafe(32)
     server.bridge = bridge
+    server.cloud = Cloud()
     server.slots = threading.BoundedSemaphore(8)
     server.app = app if app is not None else (ROOT / "Shokunin-Studio.html").read_bytes()
 

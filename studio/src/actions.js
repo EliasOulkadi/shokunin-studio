@@ -154,6 +154,13 @@ function action(value) {
     case 'forgetMemory':return modal('Remove this memory?','<p>New requests will omit it. Existing chats, runs and backups stay unchanged.</p>',()=>{
       c.memory.splice(Number(arg),1);save();render();
     },'Remove');
+    case 'cloudLogin':return cloudLogin();
+    case 'cloudSetup':return cloudSetup();
+    case 'cloudCopy':return void navigator.clipboard.writeText(cloudDDL).then(()=>notice('SQL copied.')).catch(()=>{cloudSetup();notice('Select the SQL and copy it manually.');});
+    case 'cloudLogout':return void cloudLogout();
+    case 'cloudList':return void cloudVersions(Number(arg||0));
+    case 'cloudSave':return vaultPrompt(null,true);
+    case 'cloudRead':return vaultPrompt(arg,true);
     case 'vaultSave':return vaultPrompt();
     case 'vaultList':return void vaultList(arg?Number(arg):undefined);
     case 'vaultRead':return vaultPrompt(Number(arg));

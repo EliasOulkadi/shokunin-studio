@@ -16,7 +16,7 @@ def package():
     stream = io.BytesIO()
     stream.write(SHEBANG)
     files = {"__main__.py": "studio/launcher.py", "serve.py": "studio/serve.py",
-             "bridge.py": "studio/bridge.py", "vault.py": "studio/vault.py", "Shokunin-Studio.html": "studio/Shokunin-Studio.html",
+             "bridge.py": "studio/bridge.py", "vault.py": "studio/vault.py", "cloud.py": "studio/cloud.py", "Shokunin-Studio.html": "studio/Shokunin-Studio.html",
              "LICENSE": "LICENSE"}
     with zipfile.ZipFile(stream, "w") as archive:
         for name, source in files.items():

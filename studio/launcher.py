@@ -7,7 +7,7 @@ import tempfile
 import webbrowser
 import zipfile
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 MARKER = b"#!/usr/bin/env python3\n"
 WINDOWS = os.name == "nt"
 APP = "Shokunin-Studio.html"

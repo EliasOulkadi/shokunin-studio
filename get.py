@@ -9,8 +9,8 @@ from urllib.request import urlopen
 
 # Updated by python3 install.py --release.
 BASE = "https://raw.githubusercontent.com/EliasOulkadi/shokunin-studio/main"
-BUNDLE = "dist/Shokunin-Studio-0.4.0.pyz"
-DIGEST = "3471d122622a4bdbebb5531886c1c491736c3056dc1539be417f02d00a7e7f68"
+BUNDLE = "dist/Shokunin-Studio-0.5.0.pyz"
+DIGEST = "9f88280ac55cad348633265e99204e44cabee0611167586bcebba2af2239f06d"
 
 
 def main(args):

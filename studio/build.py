@@ -3,13 +3,15 @@ import argparse
 import base64
 import difflib
 import hashlib
+import json
 import io
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
-SCRIPTS = ("engine", "icons", "sample", "terrain", "projects", "archive", "chat", "views", "task", "art-layout", "graph", "models", "memory", "sessions", "journey", "actions")
+MIGRATION = ROOT.parent / "supabase/migrations/202612190001_studio_snapshots.sql"
+SCRIPTS = ("engine", "icons", "sample", "terrain", "projects", "archive", "chat", "views", "task", "art-layout", "graph", "models", "memory", "cloud", "sessions", "journey", "actions")
 
 
 def read(path):
@@ -27,7 +29,7 @@ def source_zip():
     sources += [SRC / name for name in ('base.css', 'studio.css', 'index.html', 'seal.svg',
                                          'ARTEX-LICENSE.txt', 'Shokunin-LICENSE.txt')]
     sources += list((SRC / 'fonts').glob('*.woff2')) + list((SRC / 'fonts').glob('*LICENSE.txt'))
-    sources += list(ROOT.glob('*.py')) + [ROOT.parent / 'install.py', ROOT.parent / 'LICENSE',
+    sources += list(ROOT.glob('*.py')) + [MIGRATION, ROOT.parent / 'install.py', ROOT.parent / 'LICENSE',
                                          ROOT.parent / 'NOTICE.md', ROOT / 'site/section.html']
     with zipfile.ZipFile(result, 'w') as archive:
         for path in sorted(sources):
@@ -42,6 +44,7 @@ def build(preview=False):
     script = "\n".join(read(SRC / (name + ".js")) for name in SCRIPTS)
     logo = "data:image/svg+xml;base64," + encoded((SRC / "seal.svg").read_bytes())
     script = script.replace("seal.svg", logo)
+    script = script.replace("'STUDIO_MIGRATION_HERE'", json.dumps(read(MIGRATION)))
     script = script.replace("STUDIO_SOURCE_HERE", encoded(source_zip()))
     digest = encoded(hashlib.sha256(script.encode()).digest())
     css = read(SRC / "base.css") + "\n" + read(SRC / "studio.css")

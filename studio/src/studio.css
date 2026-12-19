@@ -453,3 +453,7 @@ dialog details+h3{margin-top:24px}
 .sessionMain .messages article small{font:11px var(--mono)}
 .sessionMain .messages .assistant p{line-height:1.72}
 .sessionMain .messages .assistant .line{justify-content:flex-start}
+.cloudPanel{border-block:1px solid var(--line);margin:28px 0;padding:22px 0}
+.cloudPanel>.line{flex-wrap:wrap}
+.cloudPanel p{margin:12px 0}
+.cloudPanel .actions2{margin:14px 0 0}
